@@ -1,0 +1,24 @@
+# app/main.py
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routers import resume
+
+app = FastAPI(
+    title="Resume AI Service",
+    version="1.0.0",
+    docs_url="/docs",         # remove in production
+    redoc_url=None,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:8080"],   # Spring Boot only
+    allow_methods=["POST", "GET"],
+    allow_headers=["*"],
+)
+
+app.include_router(resume.router, prefix="/api/v1", tags=["Resume"])
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": "resume-ai"}
