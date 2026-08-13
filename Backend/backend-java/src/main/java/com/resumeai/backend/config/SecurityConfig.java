@@ -1,7 +1,7 @@
 package com.resumeai.backend.config;
 
 import com.resumeai.backend.utils.JwtAuthFilter;
-import com.resumeai.backend.repository.UserRepository;
+import com.resumeai.backend.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

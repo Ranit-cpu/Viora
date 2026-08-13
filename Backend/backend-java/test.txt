@@ -1,0 +1,71 @@
+RANIT SAHA
++91 9836811178 | Kolkata, India | Open to Relocation
+ranits003@gmail.com |LinkedIn |GitHub |Portfolio
+SUMMARY
+Software Engineer with hands-on experience building scalable backend applications using Java, Spring Boot, FastAPI,
+PostgreSQL, Docker, and AWS. Strong foundation in data structures, algorithms, operating systems, networking, and
+REST API development. Passionate about distributed systems, cloud-native software, and scalable platform engineering.
+TECHNICAL SKILLS
+Languages: Java 17, Python, C++, Node.js
+Backend & APIs: Spring Boot, FastAPI, REST APIs, Postman
+Databases: PostgreSQL, MySQL, SQLite, Hibernate/JPA, SQLAlchemy
+Frontend: React, HTML, CSS
+Cloud & DevOps: Docker, AWS EC2, Git, Linux, Maven, JWT
+Core Computer Science: Data Structures & Algorithms, Object-Oriented Programming, Operating Systems, Networking
+Fundamentals, Memory Management
+EXPERIENCE
+Full Stack Developer — Technothon, Techno India University
+FastAPI, React, MySQL, Docker, AWS EC2
+
+May 2025 – June 2026
+Live Platform
+
+• Led development of a live hackathon management platform supporting registrations, judging, dashboards and event
+administration.
+• Designed scalable FastAPI REST APIs and MySQL data models supporting role-based workflows for participants, judges,
+mentors and administrators.
+• Collaborated on debugging application issues, performing root-cause analysis and improving backend reliability.
+• Containerized backend services with Docker and deployed them on AWS EC2 through CI/CD workflows.
+• Implemented payment service integration for participant registrations using REST APIs, ensuring secure payment processing, transaction verification and database synchronization.
+PROJECTS
+AI Resume Analyzer — Spring Boot, FastAPI, PostgreSQL, JWT, PyMuPDF
+
+GitHub
+
+• Built a distributed backend using Spring Boot and FastAPI for PDF parsing, structured skill extraction, and resume
+analysis.
+• Implemented JWT authentication, Spring Security, PostgreSQL persistence and secure REST APIs.
+• Integrated Spring Boot with FastAPI using Spring WebClient to enable service-to-service communication and optimized
+document-processing workflows.
+Blockchain-Based e-Challan System — React, Python, FastAPI, SQLAlchemy
+
+GitHub
+
+• Built a full-stack e-Challan platform using React and FastAPI for managing challans, users, vehicles and payments.
+• Designed REST APIs, database models and role-based workflows for administrators, officers and vehicle owners.
+• Implemented API validation, secure access control and blockchain-based evidence and payment verification.
+Custom Memory Allocator — C++
+
+GitHub
+
+• Built a custom heap memory allocator in C++ implementing first-fit allocation, free-list management, block splitting,
+and block coalescing.
+• Designed memory pool management with allocation metadata, pointer arithmetic, and memory alignment techniques.
+• Implemented memory leak detection, double-free prevention, invalid pointer validation, and comprehensive allocation
+statistics.
+• Improved understanding of operating systems concepts including heap management, fragmentation reduction, and lowlevel memory management.
+ACHIEVEMENTS & CERTIFICATIONS
+• Winner — IBM Expert Labs National Hackathon 2025
+• Full Stack Java Development — Udemy: Java, Spring Boot, JavaScript, React
+
+Certificate
+Certificate
+
+EDUCATION
+Bachelor of Technology in Computer Science & Engineering
+Techno India University, Kolkata
+
+2022 – 2026
+CGPA: 7.68 / 10
+
+

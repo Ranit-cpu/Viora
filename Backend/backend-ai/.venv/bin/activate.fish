@@ -33,7 +33,7 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
-set -gx VIRTUAL_ENV /Users/ranitsaha/Developer/resume-ai/Backend/backend-ai/.venv
+set -gx VIRTUAL_ENV /home/ranits/Developer/resume-ai/Backend/backend-ai/.venv
 
 set -gx _OLD_VIRTUAL_PATH $PATH
 set -gx PATH "$VIRTUAL_ENV/"bin $PATH
