@@ -28,247 +28,209 @@ public class AtsScoringService {
       private static final double EDUCATION_WEIGHT = 0.15;
 
 
-      public AtsResult calculate(Resume resume, Job job) {
 
-            String resumeText = normalize(resume.getExtractedText());
+    public AtsResult calculate(Resume resume, Job job) {
 
-            /*
-             * ---------------------------
-             * SKILLS
-             * ---------------------------
-             */
+        String resumeText = normalize(resume.getExtractedText());
 
-            List<String> requiredSkills =
-                    parseList(job.getRequiredSkills());
+        // ---------------------------
+        // SKILLS
+        // ---------------------------
+        List<String> requiredSkills =
+                parseList(job.getRequiredSkills());
 
-            List<String> preferredSkills =
-                    parseList(job.getPreferredSkills());
+        List<String> preferredSkills =
+                parseList(job.getPreferredSkills());
 
-            List<String> allSkills = new ArrayList<>();
+        List<String> allSkills = new ArrayList<>();
+        allSkills.addAll(requiredSkills);
+        allSkills.addAll(preferredSkills);
 
-            allSkills.addAll(requiredSkills);
-            allSkills.addAll(preferredSkills);
+        allSkills = allSkills.stream()
+                .distinct()
+                .toList();
 
-            allSkills = allSkills.stream()
-                    .distinct()
-                    .toList();
+        List<String> matchedSkills = new ArrayList<>();
+        List<String> missingSkills = new ArrayList<>();
 
-            List<String> matchedSkills = new ArrayList<>();
-            List<String> missingSkills = new ArrayList<>();
+        for (String skill : allSkills) {
+            String normalizedSkill = normalize(skill);
 
-            for (String skill : allSkills) {
-
-                  String normalizedSkill = normalize(skill);
-
-                  if (containsTerm(resumeText, normalizedSkill)) {
-                        matchedSkills.add(skill);
-                  } else {
-                        missingSkills.add(skill);
-                  }
+            if (containsTerm(resumeText, normalizedSkill)) {
+                matchedSkills.add(skill);
+            } else {
+                missingSkills.add(skill);
             }
+        }
 
-            double skillsScore = calculatePercentage(
-                    matchedSkills.size(),
-                    allSkills.size()
-            );
+        double skillsScore = calculatePercentage(
+                matchedSkills.size(),
+                allSkills.size()
+        );
 
+        // ---------------------------
+        // KEYWORDS
+        // ---------------------------
+        List<String> keywords = parseList(job.getKeywords());
 
-            /*
-             * ---------------------------
-             * KEYWORDS
-             * ---------------------------
-             */
+        List<String> matchedKeywords = new ArrayList<>();
+        List<String> missingKeywords = new ArrayList<>();
 
-            List<String> keywords =
-                    parseList(job.getKeywords());
+        for (String keyword : keywords) {
+            String normalizedKeyword = normalize(keyword);
 
-            List<String> matchedKeywords = new ArrayList<>();
-            List<String> missingKeywords = new ArrayList<>();
-
-            for (String keyword : keywords) {
-
-                  String normalizedKeyword = normalize(keyword);
-
-                  if (containsTerm(resumeText, normalizedKeyword)) {
-                        matchedKeywords.add(keyword);
-                  } else {
-                        missingKeywords.add(keyword);
-                  }
+            if (containsTerm(resumeText, normalizedKeyword)) {
+                matchedKeywords.add(keyword);
+            } else {
+                missingKeywords.add(keyword);
             }
+        }
 
-            double keywordsScore = calculatePercentage(
-                    matchedKeywords.size(),
-                    keywords.size()
-            );
+        double keywordsScore = calculatePercentage(
+                matchedKeywords.size(),
+                keywords.size()
+        );
+
+        // ---------------------------
+        // EXPERIENCE
+        // ---------------------------
+        double experienceScore = calculateExperienceScore(
+                resumeText,
+                job.getExperience()
+        );
+
+        // ---------------------------
+        // EDUCATION
+        // ---------------------------
+        double educationScore = calculateEducationScore(
+                resumeText,
+                job.getEducation()
+        );
+
+        // ---------------------------
+        // OVERALL SCORE
+        // Recalculate weights using only
+        // assessable requirements.
+        // ---------------------------
+        double weightedScore = 0.0;
+        double activeWeight = 0.0;
+
+        if (!allSkills.isEmpty()) {
+            weightedScore += skillsScore * SKILLS_WEIGHT;
+            activeWeight += SKILLS_WEIGHT;
+        }
+
+        if (!keywords.isEmpty()) {
+            weightedScore += keywordsScore * KEYWORDS_WEIGHT;
+            activeWeight += KEYWORDS_WEIGHT;
+        }
+
+        if (job.getExperience() != null
+                && !job.getExperience().isBlank()) {
+            weightedScore += experienceScore * EXPERIENCE_WEIGHT;
+            activeWeight += EXPERIENCE_WEIGHT;
+        }
+
+        if (job.getEducation() != null
+                && !job.getEducation().isBlank()) {
+            weightedScore += educationScore * EDUCATION_WEIGHT;
+            activeWeight += EDUCATION_WEIGHT;
+        }
+
+        double overallScore = activeWeight == 0.0
+                ? 0.0
+                : weightedScore / activeWeight;
+
+        // ---------------------------
+        // RETURN RESULT
+        // ---------------------------
+        return new AtsResult(
+                round(overallScore),
+                round(skillsScore),
+                round(keywordsScore),
+                round(experienceScore),
+                round(educationScore),
+                matchedSkills,
+                missingSkills,
+                matchedKeywords,
+                missingKeywords
+        );
+    }
 
 
-            /*
-             * ---------------------------
-             * EXPERIENCE
-             * ---------------------------
-             */
 
-            double experienceScore =
-                    calculateExperienceScore(
-                            resumeText,
-                            job.getExperience()
-                    );
-
-
-            /*
-             * ---------------------------
-             * EDUCATION
-             * ---------------------------
-             */
-
-            double educationScore =
-                    calculateEducationScore(
-                            resumeText,
-                            job.getEducation()
-                    );
-
-
-            /*
-             * ---------------------------
-             * OVERALL SCORE
-             * ---------------------------
-             */
-
-            double overallScore =
-                    skillsScore * SKILLS_WEIGHT
-                            + keywordsScore * KEYWORDS_WEIGHT
-                            + experienceScore * EXPERIENCE_WEIGHT
-                            + educationScore * EDUCATION_WEIGHT;
-
-
-            return new AtsResult(
-                    round(overallScore),
-                    round(skillsScore),
-                    round(keywordsScore),
-                    round(experienceScore),
-                    round(educationScore),
-                    matchedSkills,
-                    missingSkills,
-                    matchedKeywords,
-                    missingKeywords
-            );
-      }
-
-
-      private double calculatePercentage(
+    private double calculatePercentage(
               int matched,
               int total
       ) {
 
-            if (total == 0) {
-                  return 100.0;
+            if (total <= 0) {
+                  return 0.0;
             }
 
             return ((double) matched / total) * 100.0;
       }
 
 
-      private double calculateExperienceScore(
-              String resumeText,
-              String requiredExperience
-      ) {
+    private double calculateExperienceScore(
+            String resumeText,
+            String requiredExperience
+    ) {
+        if (requiredExperience == null || requiredExperience.isBlank()) {
+            return 0.0;
+        }
 
-            if (requiredExperience == null ||
-                    requiredExperience.isBlank()) {
+        MatcherData requirement = extractYears(requiredExperience);
 
-                  return 100.0;
-            }
+        if (requirement.years == null) {
+            return containsTerm(
+                    resumeText,
+                    normalize(requiredExperience)
+            ) ? 100.0 : 50.0;
+        }
 
-            /*
-             * Example:
-             *
-             * "2+ years"
-             * "3 years"
-             * "2 years of experience"
-             */
+        MatcherData resumeExperience = extractYears(resumeText);
 
-            MatcherData requirement =
-                    extractYears(requiredExperience);
+        if (resumeExperience.years == null) {
+            return 50.0;
+        }
 
-            if (requirement.years == null) {
+        if (resumeExperience.years >= requirement.years) {
+            return 100.0;
+        }
 
-                  /*
-                   * If we cannot determine the required number
-                   * of years, perform textual matching.
-                   */
-
-                  return containsTerm(
-                          resumeText,
-                          normalize(requiredExperience)
-                  ) ? 100.0 : 50.0;
-            }
-
-            MatcherData resumeExperience =
-                    extractYears(resumeText);
-
-            if (resumeExperience.years == null) {
-
-                  /*
-                   * Resume doesn't explicitly state years.
-                   *
-                   * Give partial score rather than automatically
-                   * rejecting it.
-                   */
-
-                  return 50.0;
-            }
-
-            if (resumeExperience.years >= requirement.years) {
-                  return 100.0;
-            }
-
-            return Math.max(
-                    0.0,
-                    (resumeExperience.years /
-                            requirement.years) * 100.0
-            );
-      }
+        return Math.max(
+                0.0,
+                (resumeExperience.years / requirement.years) * 100.0
+        );
+    }
 
 
-      private double calculateEducationScore(
-              String resumeText,
-              String requiredEducation
-      ) {
+    private double calculateEducationScore(
+            String resumeText,
+            String requiredEducation
+    ) {
+        if (requiredEducation == null || requiredEducation.isBlank()) {
+            return 0.0;
+        }
 
-            if (requiredEducation == null ||
-                    requiredEducation.isBlank()) {
+        String education = normalize(requiredEducation);
+        String[] terms = education.split("\\s+");
 
-                  return 100.0;
-            }
+        List<String> meaningfulTerms = Arrays.stream(terms)
+                .filter(term -> term.length() >= 3)
+                .toList();
 
-            String education =
-                    normalize(requiredEducation);
+        if (meaningfulTerms.isEmpty()) {
+            return 0.0;
+        }
 
-            String[] terms =
-                    education.split("\\s+");
+        long matched = meaningfulTerms.stream()
+                .filter(term -> containsTerm(resumeText, term))
+                .count();
 
-            int matched = 0;
-
-            for (String term : terms) {
-
-                  if (term.length() < 3) {
-                        continue;
-                  }
-
-                  if (containsTerm(resumeText, term)) {
-                        matched++;
-                  }
-            }
-
-            if (matched == 0) {
-                  return 0.0;
-            }
-
-            return Math.min(
-                    100.0,
-                    ((double) matched / terms.length) * 100.0
-            );
-      }
+        return ((double) matched / meaningfulTerms.size()) * 100.0;
+    }
 
 
       private MatcherData extractYears(String text) {

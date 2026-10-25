@@ -1,4 +1,4 @@
-#!/home/ranits/Developer/resume-ai/Backend/backend-ai/.venv/bin/python3
+#!/Users/ranitsaha/resume-ai/Backend/backend-ai/.venv/bin/python
 # -*- coding: utf-8 -*-
 import re
 import sys

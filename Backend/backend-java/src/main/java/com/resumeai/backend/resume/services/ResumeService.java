@@ -1,71 +1,162 @@
+
 package com.resumeai.backend.resume.services;
 
 import com.resumeai.backend.auth.entity.User;
+import com.resumeai.backend.matching.repository.ResumeJobMatchRepository;
 import com.resumeai.backend.resume.dtos.ResumeDtos;
 import com.resumeai.backend.resume.entity.Resume;
 import com.resumeai.backend.resume.entity.ResumeStatus;
 import com.resumeai.backend.resume.repository.ResumeRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ResumeService {
 
-      private final ResumeRepository repository;
+    private final ResumeRepository repository;
+    private final ResumeJobMatchRepository matchRepository;
+    private final FileStorageService storageService;
+    private final PdfTextExtractionService pdfTextExtractionService;
 
-      private final FileStorageService storageService;
+    @Transactional
+    public ResumeDtos.UploadResponse uploadResume(
+            MultipartFile file,
+            Authentication authentication
+    ) {
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof User user)) {
+            throw new IllegalArgumentException(
+                    "Authenticated user not found."
+            );
+        }
 
-      private final PdfTextExtractionService pdfTextExtractionService;
+        String storedFileName = storageService.storeFile(file);
 
-      public ResumeDtos.UploadResponse uploadResume(
-              MultipartFile file,
-              Authentication authentication
-      ) {
+        // Parse the new resume before modifying the existing resume.
+        String extractedText;
 
-            User user = (User) authentication.getPrincipal();
+        try {
+            Path filePath = storageService.getFilePath(storedFileName);
+            extractedText =
+                    pdfTextExtractionService.extractText(filePath);
 
-            String stored = storageService.storeFile(file);
+            if (extractedText == null || extractedText.isBlank()) {
+                throw new IllegalArgumentException(
+                        "No readable text was found in the PDF."
+                );
+            }
+        } catch (Exception e) {
+            try {
+                storageService.deleteFile(storedFileName);
+            } catch (RuntimeException cleanupError) {
+                log.error(
+                        "Could not clean up failed upload: {}",
+                        storedFileName,
+                        cleanupError
+                );
+            }
 
-            Resume resume = Resume.builder()
+            throw new IllegalArgumentException(
+                    "Resume parsing failed. Your existing resume was not changed.",
+                    e
+            );
+        }
+
+        try {
+            Resume newResume = Resume.builder()
                     .user(user)
                     .originalFileName(file.getOriginalFilename())
-                    .storedFileName(stored)
+                    .storedFileName(storedFileName)
                     .fileType(file.getContentType())
                     .fileSize(file.getSize())
-                    .status(ResumeStatus.PARSING)
+                    .extractedText(extractedText)
+                    .status(ResumeStatus.PARSED)
                     .build();
 
-            repository.save(resume);
+            newResume = repository.saveAndFlush(newResume);
 
-            try {
+            UUID newResumeId = newResume.getId();
 
-                  var filePath = storageService.getFilePath(stored);
+            List<Resume> oldResumes =
+                    repository.findByUserIdOrderByUploadedAtDesc(
+                                    user.getId()
+                            ).stream()
+                            .filter(resume ->
+                                    !resume.getId().equals(newResumeId))
+                            .toList();
 
-                  String extractedText =
-                          pdfTextExtractionService.extractText(filePath);
+            List<String> oldFileNames = oldResumes.stream()
+                    .map(Resume::getStoredFileName)
+                    .toList();
 
-                  resume.setExtractedText(extractedText);
-                  resume.setStatus(ResumeStatus.PARSED);
+            // Remove dependent match rows before deleting old resumes.
+            for (Resume oldResume : oldResumes) {
+                matchRepository.deleteByResumeId(oldResume.getId());
+            }
 
-                  repository.save(resume);
+            repository.deleteAll(oldResumes);
+            repository.flush();
 
-            } catch (Exception e) {
-
-                  resume.setStatus(ResumeStatus.FAILED);
-
-                  repository.save(resume);
-
-                  throw e;
+            // Filesystem cleanup must wait until the DB transaction commits.
+            if (!oldFileNames.isEmpty()) {
+                TransactionSynchronizationManager
+                        .registerSynchronization(
+                                new TransactionSynchronization() {
+                                    @Override
+                                    public void afterCommit() {
+                                        for (String oldFileName
+                                                : oldFileNames) {
+                                            try {
+                                                storageService.deleteFile(
+                                                        oldFileName
+                                                );
+                                            } catch (RuntimeException e) {
+                                                log.error(
+                                                        "Resume record was replaced, "
+                                                                + "but old file cleanup failed: {}",
+                                                        oldFileName,
+                                                        e
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
+                        );
             }
 
             return new ResumeDtos.UploadResponse(
-                    resume.getId(),
-                    resume.getStatus().name(),
-                    resume.getOriginalFileName(),
-                    resume.getUploadedAt()
+                    newResume.getId(),
+                    newResume.getStatus().name(),
+                    newResume.getOriginalFileName(),
+                    newResume.getUploadedAt()
             );
-      }
+
+        } catch (RuntimeException e) {
+            // If database work fails, leave old files untouched and
+            // remove the newly uploaded file where possible.
+            try {
+                storageService.deleteFile(storedFileName);
+            } catch (RuntimeException cleanupError) {
+                log.error(
+                        "Could not clean up new upload after failure: {}",
+                        storedFileName,
+                        cleanupError
+                );
+            }
+
+            throw e;
+        }
+    }
 }

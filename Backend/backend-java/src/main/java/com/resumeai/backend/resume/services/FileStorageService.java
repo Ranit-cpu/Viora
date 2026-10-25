@@ -110,4 +110,26 @@ public class FileStorageService {
 
             return filePath;
       }
+
+
+      public void deleteFile(String fileName) {
+            if (fileName == null || fileName.isBlank()) {
+                return;
+            }
+
+            Path filePath = uploadPath.resolve(fileName).normalize();
+
+            if (!filePath.startsWith(uploadPath)) {
+                throw new FileStorageException("Invalid file path.");
+            }
+
+            try {
+                Files.deleteIfExists(filePath);
+            } catch (IOException e) {
+                throw new FileStorageException(
+                        "Unable to delete stored file: " + e.getMessage()
+                );
+            }
+      }
+
 }

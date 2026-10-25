@@ -9,8 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(
-        name = "resume_job_matches",
+@Table(name = "resume_job_matches",
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_resume_job_match",
@@ -18,6 +17,7 @@ import java.util.UUID;
                 )
         }
 )
+
 @Getter
 @Setter
 @NoArgsConstructor

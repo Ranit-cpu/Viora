@@ -10,4 +10,5 @@ public interface ResumeRepository extends JpaRepository<Resume, UUID> {
 
       List<Resume> findByUserId(UUID userId);
 
+      List<Resume> findByUserIdOrderByUploadedAtDesc(UUID userId);
 }

@@ -15,10 +15,7 @@ public class ResumeController {
 
       private final ResumeService resumeService;
 
-      @PostMapping(
-              value = "/upload",
-              consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-      )
+      @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
       public ResumeDtos.UploadResponse upload(
               @RequestPart("file") MultipartFile file,
               Authentication authentication

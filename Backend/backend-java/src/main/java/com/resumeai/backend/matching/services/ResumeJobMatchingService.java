@@ -25,27 +25,14 @@ public class ResumeJobMatchingService {
 
 
       @Transactional
-      public MatchingDtos.MatchResponse match(
-              UUID resumeId,
-              UUID jobId
-      ) {
+      public MatchingDtos.MatchResponse match(UUID resumeId, UUID jobId) {
 
-            Resume resume =
-                    resumeRepository.findById(resumeId)
-                            .orElseThrow(() ->
-                                    new IllegalArgumentException(
-                                            "Resume not found: " + resumeId
-                                    )
-                            );
+            Resume resume = resumeRepository.findById(resumeId)
+                            .orElseThrow(() -> new IllegalArgumentException("Resume not found: " + resumeId));
 
 
-            Job job =
-                    jobRepository.findById(jobId)
-                            .orElseThrow(() ->
-                                    new IllegalArgumentException(
-                                            "Job not found: " + jobId
-                                    )
-                            );
+            Job job = jobRepository.findById(jobId)
+                            .orElseThrow(() -> new IllegalArgumentException("Job not found: " + jobId));
 
 
             if (resume.getExtractedText() == null ||
