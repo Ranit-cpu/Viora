@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 240 180" role="img" aria-labelledby="title desc">
+  <title id="title">VIORA</title>
+  <desc id="desc">Geometric VIORA symbol in deep plum and lavender with VIORA wordmark.</desc>
+  <g transform="translate(0 5) scale(1.08 0.72)">
+    <path d="M34 12 H82 L108 61 L76 83 L89 106 H151 L210 12 L151 12 L124 52 L108 83 H76 Z" fill="#292238"/>
+    <path d="M139 12 H210 L163 42 H124 Z" fill="#A991E8"/>
+  </g>
+  <text x="120" y="151" text-anchor="middle" fill="#292238"
+        font-family="Montserrat, Avenir Next, Arial, sans-serif"
+        font-size="29" font-weight="400" letter-spacing="4.2">VIORA</text>
+</svg>
