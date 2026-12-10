@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from app.middleware.auth import verify_service_secret
 
 from app.models.jd import JDParseRequest, JDParseResponse
 from app.services.jd_parser import parse_jd
@@ -6,7 +7,8 @@ from app.services.jd_parser import parse_jd
 
 router = APIRouter(
     prefix="/api/v1/jd",
-    tags=["JD Parsing"]
+    tags=["JD Parsing"],
+    dependencies=[Depends(verify_service_secret)],
 )
 
 

@@ -9,15 +9,18 @@ import com.resumeai.backend.resume.entity.ResumeStatus;
 import com.resumeai.backend.resume.repository.ResumeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -158,5 +161,23 @@ public class ResumeService {
 
             throw e;
         }
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ResumeDtos.UploadResponse> getCurrentResume(Authentication authentication) {
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof User user)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required.");
+        }
+
+        return repository.findByUserIdOrderByUploadedAtDesc(user.getId())
+                .stream()
+                .findFirst()
+                .map(r -> new ResumeDtos.UploadResponse(
+                        r.getId(),
+                        r.getStatus().name(),
+                        r.getOriginalFileName(),
+                        r.getUploadedAt()
+                ));
     }
 }

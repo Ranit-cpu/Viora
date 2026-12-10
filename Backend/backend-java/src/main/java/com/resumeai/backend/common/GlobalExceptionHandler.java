@@ -9,6 +9,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -61,5 +65,43 @@ public class GlobalExceptionHandler {
             org.springframework.web.HttpMediaTypeNotSupportedException ex) {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
                 .body(ApiResponse.error("Unsupported content type.", "UNSUPPORTED_MEDIA_TYPE"));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiResponse<?>> handleStatus(ResponseStatusException ex) {
+        HttpStatusCode status = ex.getStatusCode();
+
+        if (status.is5xxServerError()) {
+            log.error("Request failed: {}", ex.getReason(), ex);
+        } else {
+            log.warn("Request rejected: {} {}", status.value(), ex.getReason());
+        }
+
+        String message = ex.getReason() != null ? ex.getReason() : "Request failed.";
+        return ResponseEntity.status(status)
+                .body(ApiResponse.error(message, "HTTP_" + status.value()));
+    }
+
+    @ExceptionHandler(SecurityException.class)
+    public ResponseEntity<ApiResponse<?>> handleForbidden(SecurityException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error(ex.getMessage(), "FORBIDDEN"));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiResponse<?>> handleUnprocessable(IllegalStateException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiResponse.error(ex.getMessage(), "UNPROCESSABLE"));
+    }
+
+    @ExceptionHandler({WebClientResponseException.class, WebClientRequestException.class})
+    public ResponseEntity<ApiResponse<?>> handleAiService(Exception ex) {
+        if (ex instanceof WebClientResponseException wcre) {
+            log.error("AI service returned {}: {}", wcre.getStatusCode(), wcre.getResponseBodyAsString());
+        } else {
+            log.error("AI service unreachable", ex);
+        }
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ApiResponse.error("Analysis service is unavailable. Please try again.", "AI_SERVICE_ERROR"));
     }
 }

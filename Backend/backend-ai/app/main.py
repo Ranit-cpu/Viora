@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import resume
 from app.routers.jd import router as jd_router
+from app.routers.matching import router as matching_router
 
 app = FastAPI(
     title="Resume AI Service",
@@ -21,6 +22,7 @@ app.add_middleware(
 
 app.include_router(resume.router, prefix="/api/v1", tags=["Resume"])
 app.include_router(jd_router)
+app.include_router(matching_router)
 
 @app.get("/health")
 async def health():

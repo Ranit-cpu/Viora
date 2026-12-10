@@ -55,10 +55,8 @@ public class JobController {
 
       @PostMapping("/{id}/parse")
       public ResponseEntity<JobDtos.JobResponse> parseJob(
-              @PathVariable UUID id
-      ) {
-            return ResponseEntity.ok(
-                    jobService.parseJob(id)
-            );
+              @PathVariable UUID id,
+              Authentication authentication) {
+            return ResponseEntity.ok(jobService.parseJob(id, authentication));
       }
 }

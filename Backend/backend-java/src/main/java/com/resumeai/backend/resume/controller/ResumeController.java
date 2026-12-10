@@ -4,6 +4,7 @@ import com.resumeai.backend.resume.dtos.ResumeDtos;
 import com.resumeai.backend.resume.services.ResumeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,5 +38,12 @@ public class ResumeController {
                     file,
                     authentication
             );
+      }
+
+      @GetMapping("/current")
+      public ResponseEntity<ResumeDtos.UploadResponse> current(Authentication authentication) {
+            return resumeService.getCurrentResume(authentication)
+                    .map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.noContent().build());
       }
 }

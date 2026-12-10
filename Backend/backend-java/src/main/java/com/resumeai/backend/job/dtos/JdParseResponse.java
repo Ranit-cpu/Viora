@@ -4,11 +4,10 @@ import java.util.List;
 
 public record JdParseResponse(
         List<String> requiredSkills,
-        String preferredSkills,
-        String responsibilities,
-        String qualifications,
+        List<String> preferredSkills,
+        List<String> responsibilities,
+        List<String> qualifications,
         String experience,
         List<String> education,
         List<String> keywords
-) {
-}
+) {}

@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import List
 
 
 class JDParseRequest(BaseModel):
@@ -7,10 +6,10 @@ class JDParseRequest(BaseModel):
 
 
 class JDParseResponse(BaseModel):
-    requiredSkills: List[str]
-    preferredSkills: str
-    responsibilities: str
-    qualifications: str
+    requiredSkills: list[str]
+    preferredSkills: list[str]
+    responsibilities: list[str]
+    qualifications: list[str]
     experience: str | None
-    education: List[str]
-    keywords: List[str]
+    education: list[str]
+    keywords: list[str]

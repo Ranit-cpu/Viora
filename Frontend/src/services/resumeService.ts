@@ -26,4 +26,8 @@ export const resumeService = {
 
     return data
   },
+  async current(): Promise<ResumeUploadResponse | null> {
+    const res = await api.get<ResumeUploadResponse>('/api/v1/resume/current')
+    return res.status === 204 ? null : res.data
+  },
 }

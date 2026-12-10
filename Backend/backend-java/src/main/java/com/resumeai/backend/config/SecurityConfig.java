@@ -23,6 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import org.springframework.http.HttpMethod;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -109,11 +112,25 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/v1/**",
-                                "/actuator/health"
-                        ).permitAll()
+                        .requestMatchers("/api/v1/auth/**", "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((req, res, e) -> {
+                              res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                              res.setContentType("application/json");
+                              res.getWriter().write(
+                                      "{\"success\":false,\"message\":\"Your session has expired. Please log in again.\",\"errorCode\":\"UNAUTHORIZED\"}"
+                              );
+                        })
+                        .accessDeniedHandler((req, res, e) -> {
+                              res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                              res.setContentType("application/json");
+                              res.getWriter().write(
+                                      "{\"success\":false,\"message\":\"Access denied.\",\"errorCode\":\"FORBIDDEN\"}"
+                              );
+                        })
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(

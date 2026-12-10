@@ -32,4 +32,20 @@ public class MatchingDtos {
               Double education
       ) {
       }
+
+
+
+      public record AiMatchAnalysisResponse(
+              Double overallScore,
+              Double skillsScore,
+              Double keywordsScore,
+              Double experienceScore,
+              Double educationScore,
+              List<String> matchedSkills,
+              List<String> missingSkills,
+              List<String> matchedKeywords,
+              List<String> missingKeywords
+      ) {
+      }
+
 }
